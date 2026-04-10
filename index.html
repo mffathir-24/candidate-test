@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beam Analysis Plot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['"Courier New"', 'monospace'] },
+                    colors: {
+                        bg:      '#0f1117',
+                        surface: '#1a1d27',
+                        surf2:   '#22263a',
+                        bdr:     '#2e3248',
+                        accent:  '#e63946',
+                        acc2:    '#457b9d',
+                        muted:   '#7a7f9a',
+                        ok:      '#2dc653',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0f1117; }
+        canvas { max-height: 220px; }
+    </style>
+</head>
+<body class="font-mono text-slate-200 min-h-screen p-6 md:p-8">
+
+    <header class="mb-6 pb-4 border-b border-bdr">
+        <h1 class="text-accent text-lg tracking-widest uppercase font-bold">Beam Analysis Plot</h1>
+        <p class="text-muted text-xs tracking-wider mt-1">Simply Supported &amp; Two-Span Unequal — UDL Loading</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6">
+
+        <!-- Form Panel -->
+        <aside class="bg-surface border border-bdr rounded p-4 self-start">
+            <h2 class="text-muted text-[0.65rem] tracking-[0.2em] uppercase border-b border-bdr pb-2 mb-4">Inputs</h2>
+            <form>
+                <table class="w-full text-sm">
+                    <tr>
+                        <td class="text-muted py-2 pr-3 text-xs uppercase tracking-wider">Condition</td>
+                        <td class="py-2">
+                            <select name="condition" id="condition"
+                                class="w-full bg-surf2 border border-bdr rounded text-slate-200 font-mono text-sm px-2.5 py-1.5 outline-none focus:border-acc2">
+                                <option value="simply-supported">Simply Supported</option>
+                                <option value="two-span-unequal">Two Span Unequal</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted py-2 pr-3 text-xs uppercase tracking-wider">Load Force (w)</td>
+                        <td class="py-2">
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="w"
+                                    class="w-full bg-surf2 border border-bdr rounded text-slate-200 font-mono text-sm px-2.5 py-1.5 outline-none focus:border-acc2">
+                                <span class="text-muted text-xs whitespace-nowrap">kN/m</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted py-2 pr-3 text-xs uppercase tracking-wider">Primary Span (L1)</td>
+                        <td class="py-2">
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="primarySpan" value="4"
+                                    class="w-full bg-surf2 border border-bdr rounded text-slate-200 font-mono text-sm px-2.5 py-1.5 outline-none focus:border-acc2">
+                                <span class="text-muted text-xs">m</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted py-2 pr-3 text-xs uppercase tracking-wider">Secondary Span (L2)</td>
+                        <td class="py-2">
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="secondarySpan" value=""
+                                    class="w-full bg-surf2 border border-bdr rounded text-slate-200 font-mono text-sm px-2.5 py-1.5 outline-none focus:border-acc2">
+                                <span class="text-muted text-xs">m</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="py-2"><hr class="border-bdr"></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted py-2 pr-3 text-xs uppercase tracking-wider">j2</td>
+                        <td class="py-2">
+                            <input type="text" id="j2" value="2"
+                                class="w-full bg-surf2 border border-bdr rounded text-slate-200 font-mono text-sm px-2.5 py-1.5 outline-none focus:border-acc2">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted py-2 pr-3 text-xs uppercase tracking-wider">Bending Stiffnes (EI)</td>
+                        <td class="py-2">
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="EI" value="3150000000000"
+                                    class="w-full bg-surf2 border border-bdr rounded text-slate-200 font-mono text-sm px-2.5 py-1.5 outline-none focus:border-acc2">
+                                <span class="text-muted text-xs">Nmm<sup>2</sup></span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="py-2"><hr class="border-bdr"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: center;" class="py-3">
+                            <button type="button" id="calculate"
+                                class="bg-accent hover:opacity-85 active:opacity-70 transition-opacity text-white font-mono text-xs tracking-[0.15em] uppercase px-8 py-2.5 rounded cursor-pointer">
+                                Calculate
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </aside>
+
+        <!-- Charts Column -->
+        <div class="flex flex-col gap-4">
+
+            <!-- Deflection -->
+            <div class="bg-surface border border-bdr rounded p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-muted text-[0.62rem] tracking-widest uppercase whitespace-nowrap">Load Type for Deflection Plot:</span>
+                    <select id="lc-select"
+                        class="bg-surf2 border border-bdr rounded text-slate-200 font-mono text-xs px-2 py-1.5 outline-none focus:border-acc2 flex-1">
+                        <option value="lc1">LC1 – shortterm : 1gk + 0.70qk</option>
+                    </select>
+                </div>
+                <canvas id="deflection_plot"></canvas>
+            </div>
+
+            <!-- Shear Force -->
+            <div class="bg-surface border border-bdr rounded p-4">
+                <h3 class="text-muted text-[0.62rem] tracking-[0.18em] uppercase mb-3">Shear Force</h3>
+                <canvas id="shear_force_plot"></canvas>
+            </div>
+
+            <!-- Bending Moment -->
+            <div class="bg-surface border border-bdr rounded p-4">
+                <h3 class="text-muted text-[0.62rem] tracking-[0.18em] uppercase mb-3">Bending Moment</h3>
+                <canvas id="bending_moment_plot"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/beam-analysis.js"></script>
+    <script src="js/analysis-plotter.js"></script>
+
+    <script>
+        /**
+         * Get float value of specified field
+         */
+        function floatVal(id) {
+            var rawValue = document.getElementById(id).value;
+            return parseFloat(rawValue.replace(',', '.'));
+        }
+
+        function stringVal(id) {
+            return document.getElementById(id).value;
+        }
+
+        function generateShearForcePoints(equation, totalLength, steps = 100) {
+            var points = [];
+            var dx = totalLength / steps;
+            var L1 = equation.L1;
+            var injected = false;
+
+            for (var i = 0; i <= steps; i++) {
+                var x = parseFloat((i * dx).toFixed(10));
+
+                if (!injected && L1 && x >= L1) {
+                    points.push(equation(L1, false));
+                    points.push({ x: L1, y: null });
+                    points.push(equation(L1, true));
+                    injected = true;
+
+                    // Skip x ini kalau sudah pas = L1
+                    if (Math.abs(x - L1) < 1e-9) continue;
+                }
+
+                points.push(equation(x));
+            }
+
+            return points;
+        }
+
+        document.getElementById('calculate').addEventListener('click', function(e) {
+            var beam = new Beam();
+
+            beam.primarySpan    = floatVal('primarySpan');
+            beam.secondarySpan  = floatVal('secondarySpan');
+            beam.material       = new Material('No Name', {
+                EI : floatVal('EI'),
+                j2 : floatVal('j2')
+            });
+
+            var plotter = {
+                deflection      : new AnalysisPlotter('deflection_plot'),
+                shearForce      : new AnalysisPlotter('shear_force_plot'),
+                bendingMoment   : new AnalysisPlotter('bending_moment_plot')
+            }
+
+            var beamAnalysis        = new BeamAnalysis();
+            var deflectionData      = beamAnalysis.getDeflection(beam, floatVal('w'), stringVal('condition'));
+            var bendingMomentData   = beamAnalysis.getBendingMoment(beam, floatVal('w'), stringVal('condition'));
+            var shearForceData      = beamAnalysis.getShearForce(beam, floatVal('w'), stringVal('condition'));
+
+            plotter.deflection.plot(deflectionData);
+            plotter.shearForce.plot(shearForceData);
+            plotter.bendingMoment.plot(bendingMomentData);
+        });
+    </script>
+</body>
+</html>
