@@ -1,0 +1,64 @@
+{
+  "layups": [
+    {
+      "name": "Panel Dinding Premium 5-Ply",
+      "status": "active",
+      "layers": [
+        {
+          "layer_order": 1,
+          "thickness": 42,
+          "width": 1200,
+          "angle": 0
+        },
+        {
+          "layer_order": 2,
+          "thickness": 56,
+          "width": 1200,
+          "angle": 90
+        },
+        {
+          "layer_order": 3,
+          "thickness": 20,
+          "width": 1200,
+          "angle": 0
+        },
+        {
+          "layer_order": 4,
+          "thickness": 25,
+          "width": 1200,
+          "angle": 90
+        },
+        {
+          "layer_order": 5,
+          "thickness": 100,
+          "width": 1200,
+          "angle": 0
+        }
+      ]
+    },
+    {
+      "name": "Panel Atap Ringan 3-Ply",
+      "status": "draft",
+      "layers": [
+        {
+          "layer_order": 1,
+          "thickness": 150,
+          "width": 1250,
+          "angle": 0
+        },
+        {
+          "layer_order": 2,
+          "thickness": 55,
+          "width": 1250,
+          "angle": 90
+        },
+        {
+          "layer_order": 3,
+          "thickness": 20,
+          "width": 1250,
+          "angle": 0
+        }
+      ]
+    }
+  ]
+}

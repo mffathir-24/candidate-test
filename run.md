@@ -1,0 +1,1 @@
+npm install vue @vitejs/plugin-vue --save-dev
